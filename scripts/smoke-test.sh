@@ -24,9 +24,14 @@ if [ -n "$EXPECTED_VERSION" ]; then
 fi
 
 echo "== Load balancing (60 requêtes)"
-dist=$(for i in $(seq 1 60); do curl -fsS "$URL/health.php" | sed 's/.*"hostname":"\([^"]*\)".*/\1/'; echo; done | sort | uniq -c)
-echo "$dist"
-[ "$(echo "$dist" | wc -l)" -ge 2 ] || { echo "ECHEC : un seul pod a répondu"; exit 1; }
+kubectl -n "$NS" get endpointslices -l kubernetes.io/service-name=app -o wide
+for attempt in 1 2 3 4 5 6; do
+  dist=$(for i in $(seq 1 60); do curl -fsS "$URL/health.php" | sed 's/.*"hostname":"\([^"]*\)".*/\1/'; echo; done | sort | uniq -c)
+  echo "$dist"
+  [ "$(echo "$dist" | wc -l)" -ge 2 ] && break
+  [ "$attempt" = 6 ] && { echo "ECHEC : un seul pod a répondu"; exit 1; }
+  echo "(un seul pod a répondu, nouvel essai dans 5 s)"; sleep 5
+done
 
 echo "== Connexion et session partagée"
 jar="$(mktemp)"

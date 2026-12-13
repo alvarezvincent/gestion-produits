@@ -1,0 +1,28 @@
+À : anthony@avalone-fr.com
+Objet : [M1 DEV] Rendu TP Renforcement Développement Web - Vincent Alvarez
+
+Bonjour,
+
+Voici mon rendu pour le TP noté « Renforcement Développement Web » (Docker, Kubernetes, CI/CD).
+
+Pièces jointes :
+- Rapport-TP.pdf : rapport commenté des 3 parties (fichiers, commandes, sorties et captures d'écran)
+- TP-gestion-produits-Vincent-Alvarez.zip : tous les fichiers livrables (Dockerfiles, docker-compose.yml,
+  Deployment.yaml, Service.yaml, pipelines CI/CD, scripts, preuves et captures)
+- (vidéo de démonstration, si jointe)
+
+Liens :
+- Images Docker : https://hub.docker.com/r/vincealvarez/gestion-produits-app
+                  https://hub.docker.com/r/vincealvarez/gestion-produits-db
+- Dépôt et pipeline : https://github.com/alvarezvincent/gestion-produits (privé, accès sur demande)
+
+Résumé :
+- Partie 1 : deux images (PHP 8.3/Apache et MySQL 8.4), volumes persistants pour la base et les images,
+  docker-compose paramétrable (ports externes, version) via le fichier .env.
+- Partie 2 : cluster Kind, MySQL + 3 réplicas de l'application avec stockage persistant (PVC),
+  Service NodePort, tests du load balancing, du scaling (3 -> 5 -> 3) et de l'auto-réparation.
+- Partie 3 : pipeline GitHub Actions (tests, build et push des images, déploiement sur Kubernetes,
+  tests après déploiement) ; une variante GitLab CI est également fournie.
+
+Cordialement,
+Vincent Alvarez
