@@ -1,0 +1,86 @@
+# Pipeline GitHub Actions - exécution n°3 (succès)
+# https://github.com/alvarezvincent/gestion-produits/actions/runs/49100774542
+
+
+✓ master CI/CD · 49100774542
+Triggered via push about 4 minutes ago
+
+JOBS
+✓ Tests (lint PHP, manifestes) in 21s (ID 151038141802)
+✓ Build & push des images in 51s (ID 151038248597)
+✓ Déploiement Kubernetes + tests in 2m48s (ID 151038503997)
+- Déploiement sur le cluster Kind du poste (optionnel) in 0s (ID 151038505670)
+
+# Extrait du job « Déploiement Kubernetes + tests »
+for c in app db; do
+  img="$REGISTRY/$REGISTRY_NAMESPACE/gestion-produits-$c:$TAG"
+  docker pull "$img"
+  kind load docker-image "$img" --name gestion-produits
+done
+098a41f: Pulling from alvarezvincent/gestion-produits-app
+ghcr.io/alvarezvincent/gestion-produits-app:098a41f
+Image: "ghcr.io/alvarezvincent/gestion-produits-app:098a41f" with ID "sha256:12570c8ba80a0586251e4a53c199facfeab4f12aeec19e76f408fa361f3d9188" not yet present on node "gestion-produits-control-plane", loading...
+098a41f: Pulling from alvarezvincent/gestion-produits-db
+ghcr.io/alvarezvincent/gestion-produits-db:098a41f
+Image: "ghcr.io/alvarezvincent/gestion-produits-db:098a41f" with ID "sha256:d645bd2c5e956013500376e9e9533a6a73950957e8f6938aa574b6e321cb2045" not yet present on node "gestion-produits-control-plane", loading...
+./scripts/deploy.sh
+>> Déploiement de la version 098a41f sur le contexte kind-gestion-produits
+namespace/gestion-produits created
+secret/db-credentials created
+service/app created
+service/db created
+persistentvolumeclaim/app-data created
+persistentvolumeclaim/mysql-data created
+deployment.apps/app created
+deployment.apps/db created
+deployment.apps/app annotated
+deployment.apps/db annotated
+deployment "db" successfully rolled out
+deployment "app" successfully rolled out
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                SELECTOR
+deployment.apps/app   3/3     3            3           26s   php          ghcr.io/alvarezvincent/gestion-produits-app:098a41f   app=gestion-produits,tier=web
+deployment.apps/db    1/1     1            1           26s   mysql        ghcr.io/alvarezvincent/gestion-produits-db:098a41f    app=gestion-produits,tier=db
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE                             NOMINATED NODE   READINESS GATES
+pod/app-866f77868c-8gcvh   1/1     Running   0          26s   10.244.0.8    gestion-produits-control-plane   <none>           <none>
+pod/app-866f77868c-f56t5   1/1     Running   0          26s   10.244.0.9    gestion-produits-control-plane   <none>           <none>
+pod/app-866f77868c-j8jb5   1/1     Running   0          26s   10.244.0.7    gestion-produits-control-plane   <none>           <none>
+pod/db-858569c88c-rsxnm    1/1     Running   0          26s   10.244.0.10   gestion-produits-control-plane   <none>           <none>
+NAME          TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/app   NodePort    10.96.18.223   <none>        80:30080/TCP   26s   app=gestion-produits,tier=web
+service/db    ClusterIP   10.96.97.253   <none>        3306/TCP       26s   app=gestion-produits,tier=db
+./scripts/smoke-test.sh
+== Réplicas
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+app    3/3     3            3           26s
+db     1/1     1            1           26s
+== Santé de l'application (http://localhost:8081)
+{"status":"ok","version":"098a41f","hostname":"app-866f77868c-8gcvh","database":"ok"}
+Version servie : 098a41f
+== Load balancing (60 requêtes)
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+app-2m98h   IPv4          80      10.244.0.9,10.244.0.7,10.244.0.8   26s
+     60 app-866f77868c-8gcvh
+(un seul pod a répondu, nouvel essai dans 5 s)
+     20 app-866f77868c-8gcvh
+     20 app-866f77868c-f56t5
+     20 app-866f77868c-j8jb5
+== Connexion et session partagée
+servi par app-866f77868c-f56t5
+servi par app-866f77868c-8gcvh
+servi par app-866f77868c-j8jb5
+servi par app-866f77868c-f56t5
+servi par app-866f77868c-8gcvh
+servi par app-866f77868c-8gcvh
+5 produits listés
+== Scaling 3 -> 5 -> 3
+deployment.apps/app scaled
+deployment "app" successfully rolled out
+NAME                   READY   STATUS    RESTARTS   AGE   IP            NODE                             NOMINATED NODE   READINESS GATES
+app-866f77868c-8gcvh   1/1     Running   0          39s   10.244.0.8    gestion-produits-control-plane   <none>           <none>
+app-866f77868c-d6xrx   1/1     Running   0          7s    10.244.0.11   gestion-produits-control-plane   <none>           <none>
+app-866f77868c-f56t5   1/1     Running   0          39s   10.244.0.9    gestion-produits-control-plane   <none>           <none>
+app-866f77868c-hhr99   1/1     Running   0          7s    10.244.0.12   gestion-produits-control-plane   <none>           <none>
+app-866f77868c-j8jb5   1/1     Running   0          39s   10.244.0.7    gestion-produits-control-plane   <none>           <none>
+deployment.apps/app scaled
+deployment "app" successfully rolled out
+OK : application déployée, répartie sur plusieurs pods et scalable

@@ -45,7 +45,10 @@ L'application permet de :
 │   └── kustomization.yaml      # kubectl apply -k k8s/
 ├── scripts/
 │   ├── build.sh                # construit / publie les images
-│   └── deploy.sh               # déploie une version sur le cluster
+│   ├── deploy.sh               # déploie une version sur le cluster
+│   ├── smoke-test.sh           # tests après déploiement (réplicas, LB, session, scaling)
+│   ├── demo.sh                 # démonstration commentée (pour la vidéo)
+│   └── make_report.py          # génère le rapport docs/rapport/
 ├── .gitlab-ci.yml              # Partie 3 : pipeline GitLab CI
 ├── .github/workflows/ci-cd.yml # variante GitHub Actions
 └── docs/preuves/               # sorties des commandes (déploiement, scaling, pipeline)
@@ -153,3 +156,15 @@ Le pipeline [`.gitlab-ci.yml`](.gitlab-ci.yml) enchaîne 3 étapes :
    attend la fin du déploiement et affiche l'état du cluster.
 
 Mise en place, voir [`docs/CICD.md`](docs/CICD.md).
+
+Le pipeline qui tourne réellement est **GitHub Actions** ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)) :
+tests → build et push des images → création d'un cluster Kubernetes (Kind) → déploiement → tests après déploiement
+(3 réplicas, load balancing, session partagée, scaling).
+Exécution réussie : https://github.com/alvarezvincent/gestion-produits/actions/runs/49100774542
+(extrait dans [`docs/preuves/partie3-pipeline-github.txt`](docs/preuves/partie3-pipeline-github.txt)).
+
+## Livrables
+- Rapport commenté : [`docs/rapport/Rapport-TP.pdf`](docs/rapport/Rapport-TP.pdf)
+- Captures d'écran : [`docs/captures/`](docs/captures)
+- Sorties des commandes : [`docs/preuves/`](docs/preuves)
+- Démo à filmer : `./scripts/demo.sh` (enregistrement d'écran avec Cmd+Shift+5)

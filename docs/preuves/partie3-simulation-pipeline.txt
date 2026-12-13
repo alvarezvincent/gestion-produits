@@ -1,39 +1,6 @@
 # Simulation locale des jobs du pipeline (mêmes scripts que .gitlab-ci.yml)
 
 ## lint:php
-Unable to find image 'php:8.3-cli' locally
-8.3-cli: Pulling from library/php
-9e5f451d2192: Pulling fs layer
-6c9027427acb: Pulling fs layer
-f91da77a3a48: Pulling fs layer
-8ca3851831a3: Pulling fs layer
-3507836ac280: Pulling fs layer
-7cbd4aec3af3: Pulling fs layer
-8b90db7f8f2b: Pulling fs layer
-09de315ae4e3: Pulling fs layer
-6909f07fb825: Pulling fs layer
-9e5f451d2192: Download complete
-f91da77a3a48: Download complete
-3507836ac280: Download complete
-6c9027427acb: Download complete
-8b90db7f8f2b: Download complete
-6909f07fb825: Download complete
-09de315ae4e3: Download complete
-7cbd4aec3af3: Download complete
-f91da77a3a48: Pull complete
-59c04a2394ae: Download complete
-8c3c07e3df1c: Download complete
-8ca3851831a3: Download complete
-8ca3851831a3: Pull complete
-3507836ac280: Pull complete
-6c9027427acb: Pull complete
-8b90db7f8f2b: Pull complete
-9e5f451d2192: Pull complete
-6909f07fb825: Pull complete
-09de315ae4e3: Pull complete
-7cbd4aec3af3: Pull complete
-Digest: sha256:a59cecda6bd7ba9b117d3f1047963fdd6e04f8a87012401831ef3caf44324f9a
-Status: Downloaded newer image for php:8.3-cli
 No syntax errors detected in /src/auth.php
 No syntax errors detected in /src/index.php
 No syntax errors detected in /src/health.php
