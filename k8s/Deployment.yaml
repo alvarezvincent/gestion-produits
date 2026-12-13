@@ -1,0 +1,142 @@
+# Base de données MySQL (1 réplica, stockage persistant)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  labels:
+    app: gestion-produits
+    tier: db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # un seul pod MySQL à la fois sur le volume
+  selector:
+    matchLabels:
+      app: gestion-produits
+      tier: db
+  template:
+    metadata:
+      labels:
+        app: gestion-produits
+        tier: db
+    spec:
+      containers:
+        - name: mysql
+          image: docker.io/vincealvarez/gestion-produits-db:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3306
+              name: mysql
+          envFrom:
+            - secretRef:
+                name: db-credentials
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"]
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: mysql-data
+---
+# Application PHP (3 réplicas derrière le Service)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  labels:
+    app: gestion-produits
+    tier: web
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: gestion-produits
+      tier: web
+  template:
+    metadata:
+      labels:
+        app: gestion-produits
+        tier: web
+    spec:
+      containers:
+        - name: php
+          image: docker.io/vincealvarez/gestion-produits-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          env:
+            - name: DB_HOST
+              value: db
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: MYSQL_DATABASE
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: MYSQL_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: MYSQL_PASSWORD
+          volumeMounts:
+            - name: app-data
+              mountPath: /var/www/html/uploads
+              subPath: uploads
+            - name: app-data
+              mountPath: /var/lib/php/sessions
+              subPath: sessions
+          lifecycle:
+            preStop:
+              exec:
+                # Laisse le temps au Service de retirer le pod avant l'arrêt d'Apache
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /health.php?db
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health.php
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: app-data
+          persistentVolumeClaim:
+            claimName: app-data

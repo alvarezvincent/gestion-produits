@@ -1,0 +1,24 @@
+# Stockage persistant
+# - mysql-data : fichiers de la base MySQL
+# - app-data   : images uploadées + sessions PHP, partagés entre les réplicas
+#   (ReadWriteOnce suffit sur un cluster mono-nœud Kind/Minikube ; sur un cluster
+#    multi-nœuds, utiliser une StorageClass ReadWriteMany : NFS, EFS, Filestore...)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

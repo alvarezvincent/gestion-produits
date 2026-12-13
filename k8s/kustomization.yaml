@@ -1,0 +1,16 @@
+# Déploiement complet : kubectl apply -k k8s/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gestion-produits
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - pvc.yaml
+  - Deployment.yaml
+  - Service.yaml
+# Le pipeline CI/CD met à jour les tags ci-dessous (kustomize edit set image)
+images:
+  - name: docker.io/vincealvarez/gestion-produits-app
+    newTag: 1.0.0
+  - name: docker.io/vincealvarez/gestion-produits-db
+    newTag: 1.0.0

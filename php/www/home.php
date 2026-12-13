@@ -53,6 +53,10 @@
                 <button type="button" class="btn btn-danger" onClick="goto('deco.php')">Se déconnecter</button>
         </div>
 
+        <footer class="text-muted small">
+            Version <?php echo htmlspecialchars(getenv('APP_VERSION') ?: 'dev'); ?>
+            &mdash; servi par <?php echo htmlspecialchars(gethostname()); ?>
+        </footer>
     </div>
 </body>
 </html>

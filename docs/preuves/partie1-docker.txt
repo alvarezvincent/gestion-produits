@@ -1,0 +1,32 @@
+$ docker compose build   (images construites)
+REPOSITORY                            TAG       SIZE
+vincealvarez/gestion-produits-app   1.1.0     720MB
+vincealvarez/gestion-produits-app   1.0.0     720MB
+vincealvarez/gestion-produits-db    1.1.0     1.08GB
+vincealvarez/gestion-produits-db    1.0.0     1.08GB
+
+$ docker compose up -d && docker compose ps
+NAME                     IMAGE                                                 STATUS                   PORTS
+gestion-produits-app-1   docker.io/vincealvarez/gestion-produits-app:1.0.0   Up 8 minutes (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+gestion-produits-db-1    docker.io/vincealvarez/gestion-produits-db:1.0.0    Up 8 minutes (healthy)   0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     gestion-produits_db-data
+local     gestion-produits_uploads
+
+$ curl http://localhost:8080/health.php?db
+{"status":"ok","version":"1.0.0","hostname":"ffbfbc690945","database":"ok"}
+
+# Test de persistance (fait plus tôt) : produit ajouté avec une image -> docker compose down -> docker compose up -d
+# -> le produit (id 13) et son image uploads/13-bf69a7c96bba78f0c149a93c444605b4.jpg étaient toujours servis (HTTP 200).
+
+# Publication sur Docker Hub (multi-architecture)
+$ docker buildx imagetools inspect <image>
+docker.io/vincealvarez/gestion-produits-app:1.0.0  linux/amd64 linux/arm64 
+docker.io/vincealvarez/gestion-produits-app:1.1.0  linux/amd64 linux/arm64 
+docker.io/vincealvarez/gestion-produits-app:latest linux/amd64 linux/arm64 
+docker.io/vincealvarez/gestion-produits-db:1.0.0   linux/amd64 linux/arm64 
+docker.io/vincealvarez/gestion-produits-db:1.1.0   linux/amd64 linux/arm64 
+docker.io/vincealvarez/gestion-produits-db:latest  linux/amd64 linux/arm64 
+URLs : https://hub.docker.com/r/vincealvarez/gestion-produits-app  https://hub.docker.com/r/vincealvarez/gestion-produits-db

@@ -1,0 +1,41 @@
+# Scaling horizontal : 3 -> 5 réplicas
+$ kubectl -n gestion-produits scale deployment/app --replicas=5
+deployment.apps/app scaled
+Waiting for deployment "app" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "app" rollout to finish: 4 of 5 updated replicas are available...
+deployment "app" successfully rolled out
+$ kubectl -n gestion-produits get deploy app
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+app    5/5     5            5           57s
+   9 app-cc765f59d-dbs5l
+  16 app-cc765f59d-hbn9d
+  12 app-cc765f59d-kh8tz
+   6 app-cc765f59d-wpjzg
+  17 app-cc765f59d-x4bv6
+
+# Retour à 3 réplicas
+$ kubectl -n gestion-produits scale deployment/app --replicas=3
+deployment.apps/app scaled
+NAME                  READY   STATUS    RESTARTS   AGE
+app-cc765f59d-hbn9d   1/1     Running   0          67s
+app-cc765f59d-kh8tz   1/1     Running   0          67s
+app-cc765f59d-wpjzg   1/1     Running   0          67s
+
+# Résilience : suppression d un pod, Kubernetes le recrée automatiquement
+$ kubectl -n gestion-produits delete pod app-cc765f59d-hbn9d
+pod "app-cc765f59d-hbn9d" deleted from gestion-produits namespace
+Disponibilité pendant le remplacement : 30/30 requêtes OK
+deployment "app" successfully rolled out
+NAME                  READY   STATUS    RESTARTS   AGE
+app-cc765f59d-kh8tz   1/1     Running   0          78s
+app-cc765f59d-s6wkj   1/1     Running   0          10s
+app-cc765f59d-wpjzg   1/1     Running   0          78s
+
+# Persistance : ajout d un produit, suppression du pod MySQL, le produit est toujours là
+ajout produit -> 302
+$ kubectl -n gestion-produits delete pod -l tier=db
+pod "db-54df4dd79c-dcl48" deleted from gestion-produits namespace
+Waiting for deployment "db" rollout to finish: 0 of 1 updated replicas are available...
+deployment "db" successfully rolled out
+<td>Produit ajouté dans Kubernetes</td>
+image uploads/13-bf69a7c96bba78f0c149a93c444605b4.jpg -> 200

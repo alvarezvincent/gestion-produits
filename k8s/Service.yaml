@@ -1,0 +1,36 @@
+# Service interne pour MySQL (résolu par l'application sous le nom "db")
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  labels:
+    app: gestion-produits
+    tier: db
+spec:
+  type: ClusterIP
+  selector:
+    app: gestion-produits
+    tier: db
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+---
+# Service exposé à l'extérieur : répartit la charge entre les réplicas "app"
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  labels:
+    app: gestion-produits
+    tier: web
+spec:
+  type: NodePort
+  selector:
+    app: gestion-produits
+    tier: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

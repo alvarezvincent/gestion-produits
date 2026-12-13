@@ -1,0 +1,157 @@
+# Simulation locale des jobs du pipeline (mêmes scripts que .gitlab-ci.yml)
+
+## lint:php
+Unable to find image 'php:8.3-cli' locally
+8.3-cli: Pulling from library/php
+9e5f451d2192: Pulling fs layer
+6c9027427acb: Pulling fs layer
+f91da77a3a48: Pulling fs layer
+8ca3851831a3: Pulling fs layer
+3507836ac280: Pulling fs layer
+7cbd4aec3af3: Pulling fs layer
+8b90db7f8f2b: Pulling fs layer
+09de315ae4e3: Pulling fs layer
+6909f07fb825: Pulling fs layer
+9e5f451d2192: Download complete
+f91da77a3a48: Download complete
+3507836ac280: Download complete
+6c9027427acb: Download complete
+8b90db7f8f2b: Download complete
+6909f07fb825: Download complete
+09de315ae4e3: Download complete
+7cbd4aec3af3: Download complete
+f91da77a3a48: Pull complete
+59c04a2394ae: Download complete
+8c3c07e3df1c: Download complete
+8ca3851831a3: Download complete
+8ca3851831a3: Pull complete
+3507836ac280: Pull complete
+6c9027427acb: Pull complete
+8b90db7f8f2b: Pull complete
+9e5f451d2192: Pull complete
+6909f07fb825: Pull complete
+09de315ae4e3: Pull complete
+7cbd4aec3af3: Pull complete
+Digest: sha256:a59cecda6bd7ba9b117d3f1047963fdd6e04f8a87012401831ef3caf44324f9a
+Status: Downloaded newer image for php:8.3-cli
+No syntax errors detected in /src/auth.php
+No syntax errors detected in /src/index.php
+No syntax errors detected in /src/health.php
+No syntax errors detected in /src/home.php
+No syntax errors detected in /src/produit.php
+No syntax errors detected in /src/connect.php
+No syntax errors detected in /src/fonctions.php
+No syntax errors detected in /src/deco.php
+No syntax errors detected in /src/validation.php
+No syntax errors detected in /src/form_produit.php
+
+## build  (TAG=1.1.0 ./scripts/build.sh)
+>> Construction de docker.io/vincealvarez/gestion-produits-app:1.1.0 (php/)
+#12 naming to docker.io/vincealvarez/gestion-produits-app:1.1.0 done
+>> Construction de docker.io/vincealvarez/gestion-produits-db:1.1.0 (database/)
+#7 naming to docker.io/vincealvarez/gestion-produits-db:1.1.0 done
+
+## (cluster Kind local sans registre : chargement des images dans le nœud)
+Image: "docker.io/vincealvarez/gestion-produits-app:1.1.0" 
+Image: "docker.io/vincealvarez/gestion-produits-db:1.1.0" 
+
+## deploy  (TAG=1.1.0 ./scripts/deploy.sh)
+>> Déploiement de la version 1.1.0 sur le contexte kind-gestion-produits
+namespace/gestion-produits unchanged
+secret/db-credentials configured
+service/app unchanged
+service/db unchanged
+persistentvolumeclaim/app-data unchanged
+persistentvolumeclaim/mysql-data unchanged
+deployment.apps/app configured
+deployment.apps/db configured
+Waiting for deployment "db" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "db" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "db" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "db" rollout to finish: 0 of 1 updated replicas are available...
+deployment "db" successfully rolled out
+Waiting for deployment "app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app" rollout to finish: 1 old replicas are pending termination...
+deployment "app" successfully rolled out
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                SELECTOR
+deployment.apps/app   3/3     3            3           3m44s   php          docker.io/vincealvarez/gestion-produits-app:1.1.0   app=gestion-produits,tier=web
+deployment.apps/db    1/1     1            1           3m44s   mysql        docker.io/vincealvarez/gestion-produits-db:1.1.0    app=gestion-produits,tier=db
+
+NAME                       READY   STATUS        RESTARTS   AGE     IP            NODE                             NOMINATED NODE   READINESS GATES
+pod/app-5fbd9874bf-2rgrb   1/1     Running       0          6s      10.244.0.18   gestion-produits-control-plane   <none>           <none>
+pod/app-5fbd9874bf-f9n75   1/1     Running       0          12s     10.244.0.17   gestion-produits-control-plane   <none>           <none>
+pod/app-5fbd9874bf-skkdr   1/1     Running       0          29s     10.244.0.15   gestion-produits-control-plane   <none>           <none>
+pod/app-cc765f59d-kh8tz    1/1     Terminating   0          3m44s   10.244.0.7    gestion-produits-control-plane   <none>           <none>
+pod/db-59d7bcb94d-8nn6v    1/1     Running       0          27s     10.244.0.16   gestion-produits-control-plane   <none>           <none>
+
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/app   NodePort    10.96.165.220   <none>        80:30080/TCP   3m45s   app=gestion-produits,tier=web
+service/db    ClusterIP   10.96.118.213   <none>        3306/TCP       3m44s   app=gestion-produits,tier=db
+
+Requêtes pendant le rolling update : 127 OK / 128 au total
+
+## Version servie après déploiement
+
+{"status":"ok","version":"1.1.0","hostname":"app-5fbd9874bf-2rgrb"}
+{"status":"ok","version":"1.1.0","hostname":"app-5fbd9874bf-f9n75"}
+{"status":"ok","version":"1.1.0","hostname":"app-5fbd9874bf-f9n75"}
+
+{"status":"ok","version":"1.1.0","hostname":"app-5fbd9874bf-f9n75"}
+
+$ kubectl -n gestion-produits rollout history deployment/app
+deployment.apps/app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+## Redéploiement avec arrêt progressif (preStop) : mesure de disponibilité
+>> Déploiement de la version 1.1.0 sur le contexte kind-gestion-produits
+namespace/gestion-produits unchanged
+secret/db-credentials configured
+service/app unchanged
+service/db unchanged
+persistentvolumeclaim/app-data unchanged
+persistentvolumeclaim/mysql-data unchanged
+deployment.apps/app configured
+deployment.apps/db unchanged
+deployment.apps/app annotated
+deployment.apps/db annotated
+deployment "db" successfully rolled out
+deployment "app" successfully rolled out
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                SELECTOR
+deployment.apps/app   3/3     3            3           4m22s   php          docker.io/vincealvarez/gestion-produits-app:1.1.0   app=gestion-produits,tier=web
+deployment.apps/db    1/1     1            1           4m22s   mysql        docker.io/vincealvarez/gestion-produits-db:1.1.0    app=gestion-produits,tier=db
+
+NAME                       READY   STATUS        RESTARTS   AGE   IP            NODE                             NOMINATED NODE   READINESS GATES
+pod/app-5fbd9874bf-skkdr   1/1     Terminating   0          67s   10.244.0.15   gestion-produits-control-plane   <none>           <none>
+pod/app-68459f9d5c-bll85   1/1     Running       0          18s   10.244.0.19   gestion-produits-control-plane   <none>           <none>
+pod/app-68459f9d5c-gndxr   1/1     Running       0          12s   10.244.0.20   gestion-produits-control-plane   <none>           <none>
+pod/app-68459f9d5c-lzshc   1/1     Running       0          6s    10.244.0.21   gestion-produits-control-plane   <none>           <none>
+pod/db-59d7bcb94d-8nn6v    1/1     Running       0          65s   10.244.0.16   gestion-produits-control-plane   <none>           <none>
+
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/app   NodePort    10.96.165.220   <none>        80:30080/TCP   4m23s   app=gestion-produits,tier=web
+service/db    ClusterIP   10.96.118.213   <none>        3306/TCP       4m22s   app=gestion-produits,tier=db
+
+Requêtes pendant le rolling update : 139 OK / 143 au total
+
+$ kubectl -n gestion-produits rollout history deployment/app
+deployment.apps/app 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         Déploiement version 1.1.0
+
+
+(Les 4 échecs ci-dessus viennent des anciens pods, créés sans le hook preStop.)
+
+## Rolling update suivant (tous les pods ont le hook preStop) : kubectl rollout restart deploy/app
+Requêtes pendant le rolling update : 188 OK / 188 au total -> zéro interruption

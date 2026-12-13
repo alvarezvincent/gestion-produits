@@ -1,0 +1,65 @@
+$ kubectl get nodes -o wide
+NAME                             STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+gestion-produits-control-plane   Ready    control-plane   88s   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+$ kubectl -n gestion-produits get all,pvc
+NAME                      READY   STATUS    RESTARTS   AGE
+pod/app-cc765f59d-hbn9d   1/1     Running   0          33s
+pod/app-cc765f59d-kh8tz   1/1     Running   0          33s
+pod/app-cc765f59d-wpjzg   1/1     Running   0          33s
+pod/db-54df4dd79c-dcl48   1/1     Running   0          33s
+
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/app   NodePort    10.96.165.220   <none>        80:30080/TCP   34s
+service/db    ClusterIP   10.96.118.213   <none>        3306/TCP       33s
+
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/app   3/3     3            3           33s
+deployment.apps/db    1/1     1            1           33s
+
+NAME                            DESIRED   CURRENT   READY   AGE
+replicaset.apps/app-cc765f59d   3         3         3       33s
+replicaset.apps/db-54df4dd79c   1         1         1       33s
+
+NAME                               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/app-data     Bound    pvc-6c9037d7-a34d-4b64-8e25-d23de38ef2e7   1Gi        RWO            standard       <unset>                 33s
+persistentvolumeclaim/mysql-data   Bound    pvc-1efceedc-725b-4e7a-b2eb-e89a143732a8   1Gi        RWO            standard       <unset>                 33s
+
+$ kubectl -n gestion-produits get pods -o wide
+NAME                  READY   STATUS    RESTARTS   AGE   IP            NODE                             NOMINATED NODE   READINESS GATES
+app-cc765f59d-hbn9d   1/1     Running   0          33s   10.244.0.8    gestion-produits-control-plane   <none>           <none>
+app-cc765f59d-kh8tz   1/1     Running   0          33s   10.244.0.7    gestion-produits-control-plane   <none>           <none>
+app-cc765f59d-wpjzg   1/1     Running   0          33s   10.244.0.9    gestion-produits-control-plane   <none>           <none>
+db-54df4dd79c-dcl48   1/1     Running   0          33s   10.244.0.10   gestion-produits-control-plane   <none>           <none>
+
+# Load balancing : 12 requêtes sur le Service NodePort (http://localhost:8081)
+$ for i in $(seq 1 12); do curl -s http://localhost:8081/health.php; echo; done
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-wpjzg"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-hbn9d"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-wpjzg"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-hbn9d"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-hbn9d"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-kh8tz"}
+{"status":"ok","version":"1.0.0","hostname":"app-cc765f59d-wpjzg"}
+
+# Répartition par pod
+  22 app-cc765f59d-hbn9d
+  16 app-cc765f59d-kh8tz
+  22 app-cc765f59d-wpjzg
+
+# Session partagée : connexion puis 9 pages consultées, servies par des pods différents sans perte de session
+POST /auth.php -> 302 http://localhost:8081/home.php
+<h1>Gestion des produits servi par app-cc765f59d-kh8tz 
+<h1>Gestion des produits servi par app-cc765f59d-kh8tz 
+<h1>Gestion des produits servi par app-cc765f59d-hbn9d 
+<h1>Gestion des produits servi par app-cc765f59d-wpjzg 
+<h1>Gestion des produits servi par app-cc765f59d-hbn9d 
+<h1>Gestion des produits servi par app-cc765f59d-wpjzg 
+<h1>Gestion des produits servi par app-cc765f59d-wpjzg 
+<h1>Gestion des produits servi par app-cc765f59d-kh8tz 
+<h1>Gestion des produits servi par app-cc765f59d-wpjzg 

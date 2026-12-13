@@ -1,0 +1,11 @@
+# Cluster local Kind (1 nœud)
+# Le NodePort 30080 du service applicatif est publié sur http://localhost:8081
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: gestion-produits
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8081
+        protocol: TCP
