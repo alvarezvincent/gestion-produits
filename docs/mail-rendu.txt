@@ -9,12 +9,12 @@ Pièces jointes :
 - Rapport-TP.pdf : rapport commenté des 3 parties (fichiers, commandes, sorties et captures d'écran)
 - TP-gestion-produits-Vincent-Alvarez.zip : tous les fichiers livrables (Dockerfiles, docker-compose.yml,
   Deployment.yaml, Service.yaml, pipelines CI/CD, scripts, preuves et captures)
-- (vidéo de démonstration, si jointe)
 
 Liens :
 - Images Docker : https://hub.docker.com/r/vincealvarez/gestion-produits-app
                   https://hub.docker.com/r/vincealvarez/gestion-produits-db
-- Dépôt et pipeline : https://github.com/alvarezvincent/gestion-produits (privé, accès sur demande)
+- Dépôt et pipeline : https://github.com/alvarezvincent/gestion-produits (public)
+                      https://github.com/alvarezvincent/gestion-produits/actions/runs/49100774542
 
 Résumé :
 - Partie 1 : deux images (PHP 8.3/Apache et MySQL 8.4), volumes persistants pour la base et les images,

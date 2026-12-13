@@ -47,7 +47,7 @@ L'application permet de :
 │   ├── build.sh                # construit / publie les images
 │   ├── deploy.sh               # déploie une version sur le cluster
 │   ├── smoke-test.sh           # tests après déploiement (réplicas, LB, session, scaling)
-│   ├── demo.sh                 # démonstration commentée (pour la vidéo)
+│   ├── demo.sh                 # démonstration commentée des 3 parties
 │   └── make_report.py          # génère le rapport docs/rapport/
 ├── .gitlab-ci.yml              # Partie 3 : pipeline GitLab CI
 ├── .github/workflows/ci-cd.yml # variante GitHub Actions
@@ -167,4 +167,4 @@ Exécution réussie : https://github.com/alvarezvincent/gestion-produits/actions
 - Rapport commenté : [`docs/rapport/Rapport-TP.pdf`](docs/rapport/Rapport-TP.pdf)
 - Captures d'écran : [`docs/captures/`](docs/captures)
 - Sorties des commandes : [`docs/preuves/`](docs/preuves)
-- Démo à filmer : `./scripts/demo.sh` (enregistrement d'écran avec Cmd+Shift+5)
+- Démonstration commentée : `./scripts/demo.sh`

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Démonstration commentée du TP, à lancer pendant un enregistrement d'écran
-# (Cmd+Shift+5 sur macOS). Appuyer sur Entrée pour passer à l'étape suivante.
+# Démonstration commentée du TP.
+# Appuyer sur Entrée pour passer à l'étape suivante.
 #   ./scripts/demo.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
