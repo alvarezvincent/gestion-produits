@@ -17,6 +17,8 @@ for component in app db; do
   context=php; [ "$component" = db ] && context=database
   image="$PREFIX-$component"
   tags=(-t "$image:$TAG")
+  # Lien image -> dépôt source (requis par GitHub Container Registry pour créer le paquet)
+  [ -n "${IMAGE_SOURCE:-}" ] && tags+=(--label "org.opencontainers.image.source=$IMAGE_SOURCE")
   for t in $EXTRA_TAGS; do tags+=(-t "$image:$t"); done
 
   # PLATFORMS="linux/amd64,linux/arm64" PUSH=1 : image multi-architecture construite et publiée par buildx

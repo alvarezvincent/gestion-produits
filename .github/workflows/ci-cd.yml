@@ -73,6 +73,7 @@ jobs:
           REGISTRY_NAMESPACE: ${{ steps.meta.outputs.namespace }}
           TAG: ${{ steps.meta.outputs.tag }}
           EXTRA_TAGS: latest
+          IMAGE_SOURCE: ${{ github.server_url }}/${{ github.repository }}
           PUSH: "1"
         run: ./scripts/build.sh
 
